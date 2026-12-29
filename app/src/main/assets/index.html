@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Cooking Rush</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#7a2d1d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:52px 10px 10px;background:linear-gradient(180deg,#a8432a,#6e2817)}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:linear-gradient(180deg,rgba(120,45,25,.4),rgba(70,25,12,.92));overflow-y:auto;z-index:9}
+.hidden{display:none!important}
+.badge{background:#ffcf3f;color:#5a2a12;font-weight:900;letter-spacing:.12em;font-size:11px;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,10vw,54px);margin:10px 0 2px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tag{font-weight:800;font-size:17px}.sub{opacity:.95;max-width:540px;line-height:1.45}
+.btn{background:#ffcf3f;color:#5a2a12;border:0;border-radius:16px;padding:13px 24px;font-size:18px;font-weight:900;margin:6px;box-shadow:0 4px 0 #c98f12;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c98f12}.btn2{background:#fff;color:#8a3a20;box-shadow:0 4px 0 #d8a58f}
+.grid{display:grid;grid-template-columns:repeat(4,62px);gap:9px;margin:12px 0}
+.lvl{height:58px;border-radius:15px;border:0;background:#fff;color:#8a3a20;font-weight:900;font-size:17px;cursor:pointer}
+.lvl small{display:block;color:#e79a00;font-size:11px;letter-spacing:1px}.lvl.lock{opacity:.38}
+#hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.pill{background:rgba(60,20,8,.62);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:800}
+#hud button{pointer-events:auto;background:rgba(60,20,8,.62);color:#fff;border:0;border-radius:999px;padding:6px 11px;font-weight:900;font-size:14px}
+#msg{position:absolute;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:6;max-width:92vw}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:min(96vw,560px)}
+.cust{flex:1 1 30%;min-width:100px;background:#fff7ec;color:#5a2a12;border:0;border-radius:18px;padding:8px 6px;margin:4px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.cust .face{font-size:34px}.cust .ticket{font-size:24px;min-height:32px;letter-spacing:2px}
+.cust.match{outline:4px solid #37c978;background:#eafff1}
+.bar{height:9px;background:#e8d5c4;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:#37c978;border-radius:99px}
+.bar.low i{background:#e5484d}
+#tray{width:min(96vw,560px);min-height:58px;background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.45);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:32px;margin:8px 0;padding:6px}
+#tray small{font-size:14px;font-weight:800;opacity:.9}
+.station{flex:1 1 30%;min-width:100px;background:#fff;color:#5a2a12;border:0;border-radius:18px;padding:10px 6px;margin:4px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);font-weight:900}
+.station .dish{font-size:36px;display:block}.station .nm{font-size:13px}
+.station.cooking{background:#ffe9b8}.station.ready{background:#c9f5d6;outline:4px solid #37c978}
+.station:disabled{opacity:.45}
+.ctl{background:#fff;color:#8a3a20;border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;box-shadow:0 3px 0 #d8a58f;cursor:pointer}
+.upg{display:flex;justify-content:space-between;align-items:center;width:min(92vw,480px);background:rgba(255,255,255,.13);border-radius:16px;padding:10px 14px;margin:5px 0;text-align:left}
+.upg b{font-size:16px}.upg small{display:block;opacity:.9}
+.upg button{background:#ffcf3f;color:#5a2a12;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer}
+.upg button:disabled{opacity:.4}
+#goalbar{width:min(96vw,560px);height:14px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
+#goalbar i{display:block;height:100%;background:#ffcf3f;width:0%}
+.foot{font-size:12px;opacity:.85;margin-top:10px}
+</style></head><body><div id="wrap">
+<div id="hud" class="hidden"><div><span class="pill" id="hudShift"></span> <span class="pill" id="hudCoins"></span></div>
+<div><span class="pill" id="hudTime"></span> <button id="btnMute">🔊</button> <button id="btnMenu">☰</button></div></div>
+<div id="msg" class="pill hidden"></div>
+<div class="row" id="customers"></div>
+<div id="goalbar"><i></i></div>
+<div id="tray"></div>
+<div class="row" id="stations"></div>
+<div class="row"><button class="ctl" id="btnTrash">🗑 Empty tray</button><span class="pill" id="hudCombo"></span></div>
+
+<div id="menu" class="panel">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div>
+ <h1>🍳 Cooking Rush</h1>
+ <div class="tag">No ads. No popups. Just play.</div>
+ <p class="sub">The diner is busy and you're the chef! Read each ticket, fire up the grill, oven and soup pot, load your tray and serve before patience runs out. Serve fast, back-to-back, for combo tips 🪙.</p>
+ <button class="btn" id="btnPlay">▶ Start shift</button>
+ <button class="btn btn2" id="btnUpgrades">⬆ Upgrades</button>
+ <div class="grid" id="lvlGrid"></div>
+ <div class="foot">12 shifts · Works offline · Progress saved on this device<br>NoPop by Maximozzilla</div>
+</div>
+
+<div id="shop" class="panel hidden">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div>
+ <h1 style="font-size:38px">⬆ Kitchen Upgrades</h1>
+ <p class="sub" id="shopCoins"></p>
+ <div id="upgList"></div>
+ <button class="btn" id="btnShopBack">✔ Done</button>
+ <div class="tag">No ads. No popups. Just play.</div>
+</div>
+
+<div id="end" class="panel hidden">
+ <div class="badge">NoPop · AD-FREE GAMES AND APPS</div>
+ <h1 id="endTitle">🎉 Shift complete!</h1>
+ <div style="font-size:44px;letter-spacing:6px" id="endStars">⭐⭐⭐</div>
+ <p class="sub" id="endText"></p>
+ <div class="row" style="justify-content:center"><button class="btn" id="btnNext">Next shift ▶</button>
+ <button class="btn btn2" id="btnEndUpg">⬆ Upgrades</button><button class="btn btn2" id="btnRetry">↺ Again</button>
+ <button class="btn btn2" id="btnEndMenu">☰ Shifts</button></div>
+ <div class="tag">No ads. No popups. Just play.</div>
+</div>
+</div>
+<script>
+"use strict";
+/* ---------- pure logic ---------- */
+var DISHES=[
+ {id:"burger",icon:"🍔",name:"Burger",station:"🔥 Grill",cook:4,price:12},
+ {id:"pizza",icon:"🍕",name:"Pizza",station:"♨ Oven",cook:6,price:16},
+ {id:"soup",icon:"🍲",name:"Soup",station:"🥘 Pot",cook:5,price:11},
+ {id:"salad",icon:"🥗",name:"Salad",station:"🔪 Board",cook:3,price:10},
+ {id:"sushi",icon:"🍣",name:"Sushi",station:"🍙 Mat",cook:5,price:18},
+ {id:"taco",icon:"🌮",name:"Taco",station:"🫓 Press",cook:4,price:13}];
+var FACES=["🧑","👩","👨","👵","👴","🧒","👧","👦","🧕","👱"];
+function shiftConfig(n){ // 1..12
+  return {shift:n,duration:95,goal:110+n*40,dishes:Math.min(6,3+Math.ceil(n/2)),
+    maxItems:n<3?1:(n<7?2:3),patience:Math.max(24,42-n*1.4),
+    spawnEvery:Math.max(5.5,10-n*0.4)};}
+var SHIFTS=[];for(var i=1;i<=12;i++)SHIFTS.push(shiftConfig(i));
+function makeOrder(rng,cfg){
+  var count=1+Math.floor(rng()*cfg.maxItems),items=[];
+  for(var j=0;j<count;j++)items.push(DISHES[Math.floor(rng()*cfg.dishes)].id);
+  return {face:FACES[Math.floor(rng()*FACES.length)],items:items,patience:cfg.patience,maxPatience:cfg.patience};
+}
+function sameTray(tray,items){
+  if(tray.length!==items.length)return false;
+  var a=tray.slice().sort(),b=items.slice().sort();
+  return a.every(function(v,idx){return v===b[idx];});}
+function dishById(id){return DISHES.filter(function(d){return d.id===id;})[0];}
+function serveScore(items,patienceFrac,combo,comboLvl){
+  var base=items.reduce(function(s,id){return s+dishById(id).price;},0);
+  var tip=Math.round(base*0.5*Math.max(0,patienceFrac));
+  var comboBonus=Math.round(base*0.1*combo*(1+0.5*comboLvl));
+  return {base:base,tip:tip,comboBonus:comboBonus,total:base+tip+comboBonus};}
+function starsForShift(coins,cfg){if(coins<cfg.goal)return 0;
+  if(coins>=cfg.goal*1.7)return 3;if(coins>=cfg.goal*1.3)return 2;return 1;}
+var UPGRADES=[
+ {id:"speed",icon:"⚡",name:"Faster Kitchen",desc:"Dishes cook 15% faster per level",max:4,cost:function(l){return 120+l*120;}},
+ {id:"tray",icon:"🍽",name:"Bigger Tray",desc:"+1 tray slot per level",max:2,cost:function(l){return 180+l*220;}},
+ {id:"seats",icon:"🛋",name:"Comfy Seats",desc:"Customers wait 20% longer per level",max:4,cost:function(l){return 100+l*110;}},
+ {id:"combo",icon:"🪙",name:"Generous Tippers",desc:"Combo bonuses +50% per level",max:3,cost:function(l){return 150+l*160;}}];
+function traySize(upg){return 3+(upg.tray||0);}
+function cookTime(dish,upg){return dish.cook*Math.pow(0.85,upg.speed||0);}
+if(typeof globalThis!=="undefined")globalThis.__CR={DISHES:DISHES,SHIFTS:SHIFTS,shiftConfig:shiftConfig,
+  makeOrder:makeOrder,sameTray:sameTray,serveScore:serveScore,starsForShift:starsForShift,
+  UPGRADES:UPGRADES,traySize:traySize,cookTime:cookTime};
+
+/* ---------- UI ---------- */
+var $=function(id){return document.getElementById(id);};
+var save={unlocked:1,stars:{},coins:0,upg:{},muted:false};
+try{var raw=localStorage.getItem("nopop-cooking-rush");if(raw)save=Object.assign(save,JSON.parse(raw));}catch(e){}
+function persist(){try{localStorage.setItem("nopop-cooking-rush",JSON.stringify(save));}catch(e){}}
+var AC=null;function beep(f,d){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+var cur=1,cfg=null,playing=false,timer=null,timeLeft=0,earned=0,served=0,lost=0,
+    customers=[null,null,null],stations={},tray=[],combo=0,lastServeAt=-99,elapsed=0,spawnIn=0;
+function msg(t){var m=$("msg");if(!t){m.classList.add("hidden");return;}m.textContent=t;m.classList.remove("hidden");}
+function totalStars(){return Object.values(save.stars).reduce(function(a,b){return a+b;},0);}
+function hidePanels(){["menu","shop","end"].forEach(function(id){$(id).classList.add("hidden");});}
+function showMenu(){playing=false;if(timer)clearInterval(timer);hidePanels();
+  $("menu").classList.remove("hidden");$("hud").classList.add("hidden");
+  var g=$("lvlGrid");g.innerHTML="";
+  SHIFTS.forEach(function(c,i){var b=document.createElement("button");
+    b.className="lvl"+(i<save.unlocked?"":" lock");
+    b.innerHTML=(i<save.unlocked?(i+1):"🔒")+"<small>"+"★".repeat(save.stars[i]||0)+"☆".repeat(3-(save.stars[i]||0))+"</small>";
+    b.onclick=function(){if(i<save.unlocked)startShift(i+1);else{beep(160);msg("Finish shift "+save.unlocked+" to unlock this one!");}};
+    g.appendChild(b);});
+  $("btnPlay").textContent="▶ Shift "+Math.min(save.unlocked,12)+"  ·  ⭐ "+totalStars()+"/36  ·  🪙 "+save.coins;}
+function showShop(){hidePanels();$("shop").classList.remove("hidden");
+  $("shopCoins").textContent="You have 🪙 "+save.coins+" coins. Upgrades stay forever!";
+  var list=$("upgList");list.innerHTML="";
+  UPGRADES.forEach(function(u){var lvl=save.upg[u.id]||0,row=document.createElement("div");row.className="upg";
+    var left=document.createElement("div");
+    left.innerHTML="<b>"+u.icon+" "+u.name+" "+"●".repeat(lvl)+"○".repeat(u.max-lvl)+"</b><small>"+u.desc+"</small>";
+    var b=document.createElement("button");
+    if(lvl>=u.max){b.textContent="MAX ✔";b.disabled=true;}
+    else{b.textContent="🪙 "+u.cost(lvl);b.disabled=save.coins<u.cost(lvl);
+      b.onclick=function(){save.coins-=u.cost(lvl);save.upg[u.id]=lvl+1;persist();beep(880,.15);showShop();};}
+    row.appendChild(left);row.appendChild(b);list.appendChild(row);});}
+function startShift(n){cur=n;cfg=shiftConfig(n);hidePanels();$("hud").classList.remove("hidden");
+  timeLeft=cfg.duration;earned=0;served=0;lost=0;combo=0;lastServeAt=-99;elapsed=0;spawnIn=0;
+  customers=[null,null,null];tray=[];stations={};
+  DISHES.forEach(function(d){stations[d.id]={state:"idle",left:0,total:0};});
+  playing=true;msg("Shift "+n+": earn 🪙 "+cfg.goal+"! Tap a station to cook 👇");
+  if(timer)clearInterval(timer);timer=setInterval(tick,200);draw();}
+function spawn(){for(var i=0;i<3;i++)if(!customers[i]){
+  var o=makeOrder(Math.random,cfg);
+  o.maxPatience=o.patience=cfg.patience*(1+0.2*(save.upg.seats||0));
+  customers[i]=o;return;}}
+function tick(){if(!playing)return;var dt=0.2;elapsed+=dt;timeLeft-=dt;spawnIn-=dt;
+  if(spawnIn<=0){spawn();spawnIn=customers.some(function(c){return !c;})?2.2:cfg.spawnEvery;}
+  customers.forEach(function(c,i){if(c){c.patience-=dt;
+    if(c.patience<=0){customers[i]=null;lost++;combo=0;beep(180,.2);msg("😢 A customer left hungry! Combo reset.");}}});
+  Object.keys(stations).forEach(function(id){var s=stations[id];
+    if(s.state==="cooking"){s.left-=dt;if(s.left<=0){s.state="ready";beep(990,.12);msg(dishById(id).icon+" "+dishById(id).name+" is ready — tap it onto your tray!");}}});
+  if(elapsed-lastServeAt>8&&combo>0)combo=0;
+  if(timeLeft<=0){endShift();return;}
+  draw();}
+function endShift(){playing=false;if(timer)clearInterval(timer);
+  var s=starsForShift(earned,cfg);save.coins+=earned;
+  if(s>0){if(s>(save.stars[cur-1]||0))save.stars[cur-1]=s;
+    if(cur+1>save.unlocked&&cur<12)save.unlocked=cur+1;if(cur===12)save.unlocked=12;}
+  persist();
+  $("endStars").textContent="⭐".repeat(s)+"☆".repeat(3-s);
+  $("endTitle").textContent=s>0?(cur===12?"🏆 Master Chef!":"🎉 Shift complete!"):"🍽 Shift over";
+  $("endText").textContent="You earned 🪙 "+earned+" of 🪙 "+cfg.goal+" · served "+served+" customers"+
+    (lost?" · "+lost+" left hungry":"")+". Coins banked: 🪙 "+save.coins+
+    (s===0?". Tip: cook ahead and serve matching tickets fast for combos!":"");
+  $("btnNext").style.display=(s>0&&cur<12)?"":"none";
+  hidePanels();$("end").classList.remove("hidden");
+  beep(s>0?760:300,.2);buzz(50);}
+function draw(){
+  $("hudShift").textContent="🍳 Shift "+cur+"/12";
+  $("hudCoins").textContent="🪙 "+earned+"/"+cfg.goal;
+  $("hudTime").textContent="⏱ "+Math.max(0,Math.ceil(timeLeft))+"s";
+  $("hudCombo").textContent=combo>1?"🔥 Combo ×"+combo:"Serve fast for combos 🔥";
+  $("btnMute").textContent=save.muted?"🔇":"🔊";
+  document.querySelector("#goalbar i").style.width=Math.min(100,earned/cfg.goal*100)+"%";
+  var cw=$("customers");cw.innerHTML="";
+  customers.forEach(function(c,i){var b=document.createElement("button");b.className="cust";
+    if(!c){b.innerHTML="<div class='face'>🪑</div><div class='ticket'><small>waiting…</small></div><div class='bar'><i style='width:0%'></i></div>";b.disabled=true;}
+    else{var frac=Math.max(0,c.patience/c.maxPatience);
+      if(sameTray(tray,c.items))b.classList.add("match");
+      b.innerHTML="<div class='face'>"+c.face+"</div><div class='ticket'>"+
+        c.items.map(function(id){return dishById(id).icon;}).join("")+"</div>"+
+        "<div class='bar"+(frac<0.3?" low":"")+"'><i style='width:"+(frac*100)+"%'></i></div>";
+      b.onclick=function(){serve(i);};}
+    cw.appendChild(b);});
+  var tr=$("tray");
+  tr.innerHTML=tray.length?tray.map(function(id){return dishById(id).icon;}).join(" "):
+    "<small>🍽 Your tray is empty — cook something!</small>";
+  tr.innerHTML+="<small>("+tray.length+"/"+traySize(save.upg)+")</small>";
+  var sw=$("stations");sw.innerHTML="";
+  DISHES.forEach(function(d,di){var s=stations[d.id],b=document.createElement("button");
+    b.className="station "+s.state;b.disabled=di>=cfg.dishes;
+    var label=di>=cfg.dishes?"🔒 Shift "+(di*2-3):s.state==="idle"?d.station+" · "+Math.round(cookTime(d,save.upg))+"s":
+      s.state==="cooking"?"⏳ "+Math.ceil(s.left)+"s":"✨ READY — tap!";
+    b.innerHTML="<span class='dish'>"+d.icon+"</span><span class='nm'>"+d.name+"<br>"+label+"</span>"+
+      (s.state==="cooking"?"<div class='bar'><i style='width:"+((1-s.left/s.total)*100)+"%'></i></div>":"");
+    b.onclick=function(){tapStation(d);};
+    sw.appendChild(b);});}
+function tapStation(d){if(!playing)return;var s=stations[d.id];
+  if(s.state==="idle"){s.state="cooking";s.total=s.left=cookTime(d,save.upg);beep(440,.08);msg("Cooking "+d.icon+" "+d.name+"…");}
+  else if(s.state==="ready"){
+    if(tray.length>=traySize(save.upg)){beep(180,.15);msg("🍽 Tray is full! Serve a customer or empty the tray.");return;}
+    tray.push(d.id);s.state="idle";beep(660,.1);
+    var match=customers.some(function(c){return c&&sameTray(tray,c.items);});
+    msg(match?"✨ That matches a ticket — tap the glowing customer!":"On the tray: "+tray.map(function(id){return dishById(id).icon;}).join(" "));}
+  draw();}
+function serve(i){var c=customers[i];if(!c||!playing)return;
+  if(!sameTray(tray,c.items)){beep(180,.15);buzz(40);
+    msg("🎫 That tray doesn't match! They want "+c.items.map(function(id){return dishById(id).icon;}).join(" "));return;}
+  combo=(elapsed-lastServeAt<=8)?combo+1:1;lastServeAt=elapsed;
+  var sc=serveScore(c.items,c.patience/c.maxPatience,combo-1,save.upg.combo||0);
+  earned+=sc.total;served++;customers[i]=null;tray=[];spawnIn=Math.min(spawnIn,1.2);
+  beep(880,.12);setTimeout(function(){beep(1170,.14);},90);buzz(30);
+  msg("🪙 +"+sc.total+(sc.tip?" (tip +"+sc.tip+")":"")+(sc.comboBonus?" 🔥 combo +"+sc.comboBonus:"")+" — yum!");
+  draw();}
+$("btnTrash").onclick=function(){if(tray.length){tray=[];beep(260,.1);msg("Tray emptied. Fresh start! 🍽");draw();}};
+$("btnMenu").onclick=showMenu;$("btnEndMenu").onclick=showMenu;
+$("btnPlay").onclick=function(){startShift(Math.min(save.unlocked,12));};
+$("btnUpgrades").onclick=showShop;$("btnEndUpg").onclick=showShop;
+$("btnShopBack").onclick=showMenu;
+$("btnNext").onclick=function(){if(cur<12)startShift(cur+1);};
+$("btnRetry").onclick=function(){startShift(cur);};
+$("btnMute").onclick=function(){save.muted=!save.muted;persist();if(cfg)draw();};
+showMenu();
+</script></body></html>
